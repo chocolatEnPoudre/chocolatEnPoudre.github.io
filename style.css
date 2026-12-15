@@ -106,10 +106,10 @@ dialog[open]{animation:pop .25s}
 .has-price{padding-bottom:5.6rem!important}
 .about .price b{color:var(--cocoa);font:800 1.7rem/1 var(--disp)}
 .avis{max-width:1700px;margin:0 auto;padding:clamp(3rem,8vw,6rem) clamp(1rem,4vw,3rem)}
-.reviews{list-style:none;margin:0 -.6rem;padding:1.6rem .6rem 1.8rem;display:flex;gap:2.2rem;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.reviews{list-style:none;margin:0 -.6rem;padding:1.6rem .6rem 1.8rem;display:flex;gap:2.2rem;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 .6rem;overscroll-behavior-x:contain;scrollbar-width:none}
 .reviews::-webkit-scrollbar{display:none}
 .review{position:relative;background:var(--milk);border:var(--b);box-shadow:var(--sh);padding:1.3rem 1.3rem 1.2rem;transition:transform .15s,box-shadow .15s}
-.review:nth-child(odd){transform:rotate(-1deg)}.review:nth-child(even){transform:rotate(1deg)}
+.review{transform:rotate(-1deg)}.review.alt{transform:rotate(1deg)}
 .review:hover{transform:rotate(0) translate(-4px,-4px);box-shadow:10px 10px 0 var(--caramel)}
 .review:before{content:"\201C";display:block;font:800 4.2rem/.7 var(--disp);color:var(--caramel);margin-bottom:.5rem}
 .review blockquote{font:800 1.15rem/1.25 var(--disp);white-space:pre-line}
@@ -140,3 +140,5 @@ dialog[open]{animation:pop .25s}
 .badges .price{margin:0}
 .price.views{background:var(--milk);transform:rotate(-4deg)}
 .tg{position:absolute;top:.6rem;right:.6rem;background:var(--caramel);border:2px solid var(--cocoa);padding:0 .55rem;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;transform:rotate(3deg)}
+.reviews.drift{scroll-snap-type:none}
+.reviews.loop{scroll-snap-type:none}   /* en boucle : défilement libre (l'accroche fait « rebondir » les sauts invisibles sur mobile) */

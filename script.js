@@ -84,19 +84,76 @@ $("#copy").onclick = () => navigator.clipboard.writeText(SITE.discord).then(() =
 
 /* Avis clients */
 $("#avis").hidden = !REVIEWS.length;
-$("#reviews").innerHTML = REVIEWS.map(r => `<li class="review">${r.extra ? `<span class="sticker">${esc(r.extra)}</span>` : ""}<blockquote>${esc(r.text)}</blockquote><cite>${r.avatar ? `<img class="av" src="${esc(r.avatar)}" alt="" width="52" height="52" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<span><b>${esc(r.author)}</b>${r.from ? `<small>${esc(r.from)}</small>` : ""}</span></cite></li>`).join("");
+const reviewsHTML = REVIEWS.map((r, i) => `<li class="review${i % 2 ? " alt" : ""}">${r.extra ? `<span class="sticker">${esc(r.extra)}</span>` : ""}<blockquote>${esc(r.text)}</blockquote><cite>${r.avatar ? `<img class="av" src="${esc(r.avatar)}" alt="" width="52" height="52" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<span><b>${esc(r.author)}</b>${r.from ? `<small>${esc(r.from)}</small>` : ""}</span></cite></li>`).join("");
 
-/* Avis : défilement latéral + flèches (visibles seulement si ça déborde) */
+/* Avis : défilement INFINI (7 copies de la liste ; on se replace discrètement sur la liste du milieu)
+   + sur PC, si ça déborde de l'écran, dérive lente et continue (pause au survol / au toucher) */
 const rv = $("#reviews"), ra = $("#rarrows");
-function rvUpdate() {
-  ra.hidden = !(rv.scrollWidth > rv.clientWidth + 4);
-  ra.children[0].disabled = rv.scrollLeft <= 2;
-  ra.children[1].disabled = rv.scrollLeft + rv.clientWidth >= rv.scrollWidth - 2;
+const SPEED = 28;                                                   // px/seconde (dérive PC)
+const HOME = 3;                                                     // la liste « du milieu » parmi les 7
+const fine = matchMedia("(hover: hover) and (pointer: fine)"), still = matchMedia("(prefers-reduced-motion: reduce)");
+let loop = false, drifting = false, touching = false, setW = 0, pos = 0, last = 0, raf = 0, paused = false, onscreen = false, resumeT, wt, lastW = 0;
+
+function norm(force) {                                              // se replace sur la liste du milieu (copies identiques → invisible)
+  if (!loop || (touching && !force)) return 0;
+  const sl = rv.scrollLeft, base = HOME * setW;
+  const t = base + (((sl - base) % setW) + setW) % setW, d = t - sl;
+  if (Math.abs(d) < 1) return 0;
+  rv.style.scrollSnapType = "none";                                 // évite que l'accroche « rebondisse » pendant le saut
+  rv.scrollLeft = t;
+  requestAnimationFrame(() => { rv.style.scrollSnapType = ""; });
+  return d;
 }
-ra.onclick = e => { const b = e.target.closest("button"); if (b) rv.scrollBy({ left: +b.dataset.d * rv.clientWidth * .8, behavior: "smooth" }); };
-rv.addEventListener("scroll", rvUpdate, { passive: true });
-addEventListener("resize", rvUpdate);
-rvUpdate();
+function guard() {                                                  // urgence : on approche d'un bord, même en plein élan
+  const sl = rv.scrollLeft, max = rv.scrollWidth - rv.clientWidth;
+  if (sl < setW * .25 || sl > max - setW * .25) norm(true);
+}
+function tick(t) {
+  raf = requestAnimationFrame(tick);
+  const dt = Math.min(t - last, 64); last = t;
+  if (paused) return;
+  pos += SPEED * dt / 1000; rv.scrollLeft = pos; pos += norm();
+}
+function run() {
+  cancelAnimationFrame(raf);
+  if (drifting && onscreen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); }
+}
+function hold(ms) { paused = true; clearTimeout(resumeT); if (ms) resumeT = setTimeout(resume, ms); }
+function resume() { paused = false; pos = rv.scrollLeft; }
+
+function setupReviews() {
+  lastW = innerWidth;
+  rv.innerHTML = reviewsHTML;
+  const n = rv.children.length;
+  // boucle si ça déborde (PC) OU, sur téléphone, dès qu'il y a au moins 2 avis (même si sur PC ça tiendrait à l'écran)
+  loop = n > 1 && (rv.scrollWidth > rv.clientWidth + 4 || matchMedia("(max-width: 700px)").matches);
+  ra.hidden = !loop;
+  if (loop) {
+    const copies = Array.from({ length: 6 }, () => [...rv.children].slice(0, n).map(el => { const c = el.cloneNode(true); c.setAttribute("aria-hidden", "true"); return c; }));
+    rv.prepend(...copies.slice(0, HOME).flat()); rv.append(...copies.slice(HOME).flat());
+    setW = rv.children[n].offsetLeft - rv.children[0].offsetLeft;
+    rv.scrollLeft = HOME * setW;
+  }
+  drifting = loop && fine.matches && !still.matches;
+  rv.classList.toggle("loop", loop); rv.classList.toggle("drift", drifting);
+  resume(); run();
+}
+rv.addEventListener("scroll", () => { guard(); clearTimeout(wt); wt = setTimeout(norm, 150); }, { passive: true });
+rv.addEventListener("scrollend", () => norm());
+const untouch = () => { touching = false; clearTimeout(wt); wt = setTimeout(norm, 150); };
+rv.addEventListener("touchstart", () => { touching = true; }, { passive: true });
+rv.addEventListener("touchend", untouch, { passive: true });
+rv.addEventListener("touchcancel", untouch, { passive: true });
+rv.addEventListener("mouseenter", () => hold());
+rv.addEventListener("mouseleave", resume);
+rv.addEventListener("wheel", () => hold(2500), { passive: true });
+rv.addEventListener("pointerdown", () => hold(3000));
+rv.addEventListener("keydown", () => hold(4000));
+ra.onclick = e => { const b = e.target.closest("button"); if (!b) return; hold(3500); rv.scrollBy({ left: +b.dataset.d * rv.clientWidth * .8, behavior: "smooth" }); };
+new IntersectionObserver(([e]) => { onscreen = e.isIntersecting; run(); }).observe(rv);
+document.addEventListener("visibilitychange", run);
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (innerWidth !== lastW) setupReviews(); }, 200); });
+setupReviews();
 
 /* Compteur de vues : monte de 0 à SITE.views quand il apparaît à l'écran (une seule fois) */
 {
