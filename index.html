@@ -8,16 +8,20 @@
 <meta property="og:description" content="Des miniatures qui marchent vraiment.">
 <meta property="og:title" content="chocolatEnPoudre — Miniamaker">
 <meta property="og:image" content="https://cdn.discordapp.com/avatars/1215593183925502025/eeb3a9b1ca670f658df922a78231cbab.webp?size=512">
-<meta property="og:url" content="https://chocolatenpoudre.github.io/portfolio/">
-<link rel="canonical" href="https://chocolatenpoudre.github.io/portfolio/">
+<meta property="og:url" content="https://chocolatenpoudre.github.io/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://chocolatenpoudre.github.io/">
+<meta name="theme-color" content="#F4EADD">
 <link rel="icon" href="https://cdn.discordapp.com/avatars/1215593183925502025/eeb3a9b1ca670f658df922a78231cbab.webp?size=64">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&family=DM+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&family=DM+Mono:wght@400;500&display=swap"></noscript>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="bar">
-  <a href="#top" class="logo"><img alt="" width="32" height="32">chocolatEnPoudre</a>
+  <a href="#top" class="logo"><img alt="" width="32" height="32" src="https://cdn.discordapp.com/avatars/1215593183925502025/eeb3a9b1ca670f658df922a78231cbab.webp?size=64">chocolatEnPoudre</a>
   <button class="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
   <nav id="menu"><a href="#miniatures">Miniatures</a><a href="#avis">Avis</a><a href="#about">Infos</a><a href="#contact">Contact</a></nav>
 </header>
@@ -31,16 +35,17 @@
       <a class="btn" href="#miniatures">Voir les miniatures ↓</a>
       <div class="badges">
         <div class="price views" role="img"><b>+<span id="views">200K</span></b><small>vues générées</small></div>
-        <div class="price"><b id="price"></b><small>par miniature</small></div>
+        <div class="price"><b id="price">15€</b><small>par miniature</small></div>
       </div>
     </div>
   </section>
 
-  <div class="marquee" aria-hidden="true"><div id="marq"></div></div>
+  <div class="marquee" aria-hidden="true"><div id="marq"><span>Miniatures YouTube</span></div></div>
 
   <section id="miniatures" class="work">
     <div class="head"><h2>Miniatures <sup id="count"></sup></h2><div id="chips" class="chips"></div></div>
     <ul id="grid" class="grid"></ul>
+    <noscript><p>Active JavaScript pour afficher les miniatures et les avis.</p></noscript>
     <div class="more"><button class="btn alt" id="more" hidden></button></div>
   </section>
 
@@ -56,7 +61,7 @@
       <li><b>01</b><strong>Brief</strong>Tu me présentes ta chaîne, tes préférences de style et tout ce dont j'ai besoin, ainsi que la date à laquelle tu souhaites recevoir ta miniature.</li>
       <li><b>02</b><strong>Livraison</strong>Je t'envoie mon travail.</li>
       <li><b>03</b><strong>Retours illimités</strong>Tu demandes autant d'ajustements que nécessaire, jusqu'à ce que le résultat te convienne.</li>
-      <li class="has-price"><b>04</b><strong>Paiement par PayPal</strong>Le règlement se fait via PayPal.<div class="price"><b id="price2"></b><small>par miniature</small></div></li>
+      <li class="has-price"><b>04</b><strong>Paiement par PayPal</strong>Le règlement se fait via PayPal.<div class="price"><b id="price2">15€</b><small>par miniature</small></div></li>
       <li><b>05</b><strong>Modifications après paiement</strong>Des changements restent possibles, même une fois le paiement effectué.</li>
     </ol>
   </section>
@@ -64,21 +69,21 @@
   <section id="contact" class="contact">
     <h2>Besoin d'une miniature pour une vidéo ?<br>Parlons-en.</h2>
     <div class="actions">
-      <button class="btn alt" id="copy">Copier mon Discord<small id="dc"></small></button>
+      <button class="btn alt" id="copy">Copier mon Discord<small id="dc">@chocolatEnPoudre</small></button>
     </div>
   </section>
 </main>
 
 <footer>© <span id="yr"></span> chocolatEnPoudre</footer>
 
-<dialog id="lb"><div class="in">
+<dialog id="lb" aria-label="Aperçu de la miniature"><div class="in">
   <button class="x" data-a="close" aria-label="Fermer">✕</button>
-  <img alt=""><p><b></b><small></small></p>
+  <img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><p><b></b><small></small></p>
   <div class="nav"><button data-a="prev" aria-label="Précédente">←</button><button data-a="next" aria-label="Suivante">→</button></div>
 </div></dialog>
 <div id="toast" role="status"></div>
 
-<script src="data.js"></script>
-<script src="script.js"></script>
+<script src="data.js" defer></script>
+<script src="script.js" defer></script>
 </body>
 </html>

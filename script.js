@@ -1,13 +1,14 @@
 const $ = s => document.querySelector(s);
-const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const grid = $("#grid"), lb = $("#lb");
 let list = [], idx = 0, filter = "Tout";
 
 /* Textes issus de data.js */
-$(".logo img").src = SITE.avatar;
+const av = px => SITE.avatar.replace(/([?&]size=)\d+/, (_, p) => p + px);   // demande à Discord la bonne taille (le logo fait 32 px)
+$(".logo img").src = av(64);
 /* Favicon rond (avatar rogné en cercle + fin contour cacao) */
 const fav = document.querySelector("link[rel=icon]");
-fav.href = SITE.avatar;                      // repli : avatar carré si le rognage échoue
+fav.href = av(64);                      // repli : avatar carré si le rognage échoue
 const fi = new Image(); fi.crossOrigin = "anonymous";
 fi.onload = () => { try {
   const S = 64, c = document.createElement("canvas"); c.width = c.height = S;
@@ -17,7 +18,7 @@ fi.onload = () => { try {
   x.lineWidth = 3; x.strokeStyle = "#2B1A12"; x.stroke();
   fav.type = "image/png"; fav.href = c.toDataURL("image/png");
 } catch (e) {} };
-fi.src = SITE.avatar;
+fi.src = av(64);
 $("#price").textContent = $("#price2").textContent = SITE.price + "€";
 $("#dc").textContent = "@" + SITE.discord;
 $("#yr").textContent = new Date().getFullYear();
@@ -27,30 +28,48 @@ $("#yr").textContent = new Date().getFullYear();
   if (now < new Date(now.getFullYear(), M - 1, D)) y--;
   $("#since").textContent = y >= 2 ? `depuis +${y} ans` : y === 1 ? "depuis +1 an" : `depuis ${Y}`;
 }
-$("#marq").textContent = ("MINIATURES YOUTUBE ✦ " + SITE.name.toUpperCase() + " ✦ ").repeat(10);
+{ /* Bande qui défile : phrases de BAND (data.js) ; {price} et {views} remplacés */
+  const k = v => { const [u, s] = v >= 1e6 ? [1e6, "M"] : v >= 1e3 ? [1e3, "K"] : [1, ""]; return String(Math.round(v / u * 10) / 10).replace(".", ",") + s; };
+  const items = typeof BAND !== "undefined" ? BAND : ["Miniatures YouTube", "{price}€ la miniature", "Retours illimités", "{views} vues générées", "Paiement PayPal", "Modifs possibles après paiement"];
+  const marq = $("#marq");
+  marq.innerHTML = items.map(t => `<span>${esc(t.replace("{price}", SITE.price).replace("{views}", "+" + k(SITE.views)))}</span>`).join("").repeat(6);
+  const speed = () => { marq.style.animationDuration = Math.max(20, marq.scrollWidth / 2 / 90) + "s"; };   // ~90 px/s, quelle que soit la longueur
+  speed(); document.fonts?.ready.then(speed);
+}
 
-const imgSrc = f => SITE.imgBase + encodeURIComponent(f);
+const imgSrc = f => SITE.imgBase + encodeURIComponent(SITE.imgExt ? f.replace(/\.\w+$/, "." + SITE.imgExt) : f);   // imgExt (facultatif) : ex. "webp" après conversion
+const PX = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+const lazy = "IntersectionObserver" in window ? new IntersectionObserver((es, ob) => es.forEach(e => {   // charge une image seulement quand elle approche de l'écran
+  if (!e.isIntersecting) return;
+  const im = e.target; im.src = im.dataset.src; im.removeAttribute("data-src"); ob.unobserve(im);
+}), { rootMargin: "300px 0px" }) : null;
+const lazyLoad = () => grid.querySelectorAll("img[data-src]").forEach(im => lazy ? lazy.observe(im) : (im.src = im.dataset.src));
 let shown = 0;
 const card = (m, i, d) => `<li class="card" style="--i:${d}"><button data-i="${i}" aria-label="Agrandir : ${esc(m.title)}">
     <span class="n">N°${String(i + 1).padStart(2, "0")}</span>${m.tag ? `<span class="tg">${esc(m.tag)}</span>` : ""}
-    <img src="${imgSrc(m.file)}" data-f="${esc(m.file)}" alt="${esc(m.title)}" loading="lazy">
+    <img src="${PX}" data-src="${imgSrc(m.file)}" data-f="${esc(m.file)}" alt="${esc(m.title)}" decoding="async">
     <span class="cap"><b>${esc(m.title)}</b><i>par ${esc(m.creator)}</i></span></button></li>`;
 function render(more) {
   if (!more) { list = MINIATURES.filter(m => filter === "Tout" || m.creator === filter); shown = 0; grid.innerHTML = ""; }
   const next = Math.min(list.length, shown + (SITE.perPage || 9));
   grid.insertAdjacentHTML("beforeend", list.slice(shown, next).map((m, k) => card(m, shown + k, k)).join(""));
-  shown = next;
+  shown = next; lazyLoad();
   const left = list.length - shown;
   $("#more").hidden = !left; $("#more").textContent = `Voir plus (+${left})`;
   $("#count").textContent = list.length;
 }
 $("#more").onclick = () => render(true);
-grid.addEventListener("error", e => { if (e.target.tagName === "IMG") e.target.closest("li")?.classList.add("broken"); }, true);   // image absente → carte « introuvable »
+const orig = f => SITE.imgBase + encodeURIComponent(f);                // fichier d'origine (ex. .png) si la version convertie (.webp) n'existe pas
+grid.addEventListener("error", e => {
+  const im = e.target; if (im.tagName !== "IMG") return;
+  if (SITE.imgExt && !im.dataset.r) { im.dataset.r = 1; im.src = orig(im.dataset.f); }
+  else im.closest("li")?.classList.add("broken");                     // image absente → carte « introuvable »
+}, true);
 grid.addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b) show(+b.dataset.i); });
 
 /* Filtres par créateur (auto) */
 const chips = $("#chips");
-["Tout", ...new Set(MINIATURES.map(m => m.creator))].forEach(c => {
+["Tout", ...new Set(MINIATURES.map(m => m.creator).filter(Boolean))].forEach(c => {
   const b = document.createElement("button");
   b.textContent = c; b.setAttribute("aria-pressed", c === filter);
   b.onclick = () => { filter = c; chips.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); };
@@ -59,10 +78,11 @@ const chips = $("#chips");
 
 /* Lightbox */
 const lbi = lb.querySelector("img");
+lbi.onerror = () => { const f = list[idx]?.file; if (SITE.imgExt && f && !lbi.dataset.r) { lbi.dataset.r = 1; lbi.src = orig(f); } };
 function show(i) {
   idx = (i + list.length) % list.length;
   const m = list[idx];
-  lbi.src = imgSrc(m.file);
+  lbi.dataset.r = ""; lbi.src = imgSrc(m.file);
   lbi.alt = m.title;
   lb.querySelector("p b").textContent = m.title;
   lb.querySelector("p small").textContent = "par " + m.creator + (m.tag ? " · " + m.tag : "");
@@ -80,7 +100,7 @@ lb.addEventListener("touchend", e => { const d = e.changedTouches[0].clientX - x
 
 /* Toast + copie du Discord */
 function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2200); }
-$("#copy").onclick = () => navigator.clipboard.writeText(SITE.discord).then(() => toast("Pseudo copié ✓ Ajoute moi sur Discord"), () => toast("Discord : " + SITE.discord));
+$("#copy").onclick = () => (navigator.clipboard?.writeText(SITE.discord) ?? Promise.reject()).then(() => toast("Pseudo copié ✓ Ajoute-moi sur Discord"), () => toast("Discord : " + SITE.discord));
 
 /* Avis clients */
 $("#avis").hidden = !REVIEWS.length;
@@ -118,7 +138,7 @@ function run() {
   cancelAnimationFrame(raf);
   if (drifting && onscreen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); }
 }
-function hold(ms) { paused = true; clearTimeout(resumeT); if (ms) resumeT = setTimeout(resume, ms); }
+function hold(ms) { paused = true; clearTimeout(resumeT); if (ms) resumeT = setTimeout(() => { if (!rv.matches(":hover, :focus-within")) resume(); }, ms); }
 function resume() { paused = false; pos = rv.scrollLeft; }
 
 function setupReviews() {
@@ -146,10 +166,21 @@ rv.addEventListener("touchend", untouch, { passive: true });
 rv.addEventListener("touchcancel", untouch, { passive: true });
 rv.addEventListener("mouseenter", () => hold());
 rv.addEventListener("mouseleave", resume);
+const sec = $("#avis");                                              // clavier : on fige la dérive tant que le focus est dans la section
+sec.addEventListener("focusin", () => hold());
+sec.addEventListener("focusout", () => { if (!rv.matches(":hover")) resume(); });
 rv.addEventListener("wheel", () => hold(2500), { passive: true });
 rv.addEventListener("pointerdown", () => hold(3000));
 rv.addEventListener("keydown", () => hold(4000));
-ra.onclick = e => { const b = e.target.closest("button"); if (!b) return; hold(3500); rv.scrollBy({ left: +b.dataset.d * rv.clientWidth * .8, behavior: "smooth" }); };
+ra.onclick = e => {                                                 // une flèche = exactement un avis (largeur d'un avis + espace), calé sur le bord
+  const btn = e.target.closest("button"); if (!btn) return;
+  hold(3500);
+  const step = rv.children[1] ? rv.children[1].offsetLeft - rv.children[0].offsetLeft : rv.clientWidth;
+  if (!step) return;
+  const f = rv.scrollLeft / step;                                   // position actuelle, en nombre d'avis
+  const i = +btn.dataset.d > 0 ? Math.floor(f + .02) + 1 : Math.ceil(f - .02) - 1;
+  rv.scrollTo({ left: i * step, behavior: "smooth" });
+};
 new IntersectionObserver(([e]) => { onscreen = e.isIntersecting; run(); }).observe(rv);
 document.addEventListener("visibilitychange", run);
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (innerWidth !== lastW) setupReviews(); }, 200); });

@@ -15,6 +15,7 @@ const SITE = {
   discord: "chocolatEnPoudre",
   imgBase: "assets/",                          // dossier des images (relatif à la racine du dépôt, SANS « / » devant)
   views: 200000,                               // vues générées : le site écrit tout seul « +200K », « +1,2M »…
+  imgExt: "webp",
 };
 
 const MINIATURES = [
@@ -32,6 +33,18 @@ const MINIATURES = [
   { file: "Minia-1-Steaal.png",   creator: "Steaal",          title: "L’homme retrouvé mort sur une plage… ce papier va vous glacer le sang" },
   { file: "Minia-1-CharlieHaid.png", creator: "Charlie Haid", title: "Ce que le scroll fait vraiment à votre cerveau.", tag: "Entraînement" },
   { file: "Minia-1-CARTEUR.png", creator: "CARTEUR", title: "3 histoires VRAIES (et tragiques) cachées dans nos jeux vidéo ! (Elden Ring, RDR2, Man of Medan)"},
+];
+
+/* ============================================================
+   📣 BANDE QUI DÉFILE EN HAUT : une phrase par ligne, dans l'ordre voulu.
+   {price} devient ton prix (« 15 »), {views} tes vues (« +200K »).
+   ============================================================ */
+const BAND = [
+  "Miniatures YouTube",
+  "{price}€ la miniature",
+  "Retours illimités",
+  "Paiement PayPal",
+  "Modifs possibles après paiement",
 ];
 
 /* ============================================================
