@@ -56,6 +56,6 @@ const BAND = [
    ============================================================ */
 const REVIEWS = [
   { author: "Lucas vr", from: "FireWriting", avatar: "https://cdn.discordapp.com/avatars/1333066144369606747/14d796f6d36240662631a42537844b6a.webp?size=128", text: "On aime beaucoup ton travail, c'est vraiment clean et tu as été très rapide.\nOn refera appel à toi\u00a0!" },
-  { author: "Tony", avatar: "https://yt3.googleusercontent.com/Rg43ljW67VBzyDjTsbnXMK8y2NileyKDPdD3-mMst4KwuTQ18QRiTZuefAcRY1T_IWhgWh6i=s160-c-k-c0x00ffffff-no-rj", text: "C’est un miniamaker talentueux, très réactif et très à l’écoute, je le recommande vivement" },
+  { author: "Tony Coiffeuille", avatar: "https://yt3.googleusercontent.com/Rg43ljW67VBzyDjTsbnXMK8y2NileyKDPdD3-mMst4KwuTQ18QRiTZuefAcRY1T_IWhgWh6i=s160-c-k-c0x00ffffff-no-rj", text: "C’est un miniamaker talentueux, très réactif et très à l’écoute, je le recommande vivement" },
   { author: "Berou", avatar: "https://yt3.googleusercontent.com/kxeSzbJ8f2RNMYvFy4uV1m97m19mTl03s4fKHrUiMK-N7Uk-PVIU3iyFRlv7NYhcrv6koe8y=s160-c-k-c0x00ffffff-no-rj", text: "Propre, rapide, tout a été respecté et les retours ont été rapides. Que demander de plus\u00a0?" },
 ];
