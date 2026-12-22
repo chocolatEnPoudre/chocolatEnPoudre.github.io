@@ -16,6 +16,7 @@ const SITE = {
   imgBase: "assets/",                          // dossier des images (relatif à la racine du dépôt, SANS « / » devant)
   views: 200000,                               // vues générées : le site écrit tout seul « +200K », « +1,2M »…
   imgExt: "webp",
+  imgWidths: [640, 960],                       // versions réduites pour la grille (assets/NOM.640.webp, NOM.960.webp) ; l'agrandissement charge NOM.webp en taille d'origine ; [] pour désactiver
 };
 
 const MINIATURES = [
