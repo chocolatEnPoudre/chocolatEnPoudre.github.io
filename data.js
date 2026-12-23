@@ -28,6 +28,7 @@ const MINIATURES = [
   { file: "Minia-5-Tony.png",     creator: "Tony Coiffeuille",title: "Est-ce que Mbappé aurait dû s'excuser ? Quelles conséquences ?" },
   { file: "Minia-1-Berou.png",    creator: "Berou",           title: "Comment Hollow Knight a survécu AUTANT de temps ?" },
   { file: "Minia-2-Berou.png",    creator: "Berou",           title: "La Déesse Qui a Détruit Son Propre Monde" },
+  { file: "Minia-3-Berou.png",    creator: "Berou",           title: "Le GÉNIE derrière la création de Kirby" },
   { file: "Minia-1-Ichinose.png", creator: "Ichinose102",     title: "Wonder Egg Priority méritait mieux…" },
   { file: "Minia-2-Mathart.png",  creator: "Mathart",         title: "Se faire de l'ARGENT quand on est JEUNE !" },
   { file: "Minia-6-Mathart.png",  creator: "Mathart",         title: "FAIS des ÉTUDES (et voilà pourquoi)" },
