@@ -35,6 +35,7 @@ const MINIATURES = [
   { file: "Minia-1-Steaal.png",   creator: "Steaal",          title: "L’homme retrouvé mort sur une plage… ce papier va vous glacer le sang", titleEn: "The Man Found Dead on a Beach… This Piece of Paper Will Chill You" },
   { file: "Minia-1-CharlieHaid.png", creator: "Charlie Haid", title: "Ce que le scroll fait vraiment à votre cerveau.", titleEn: "What Scrolling Really Does to Your Brain.", tag: "Entraînement" },
   { file: "Minia-1-CARTEUR.png", creator: "CARTEUR", title: "3 histoires VRAIES (et tragiques) cachées dans nos jeux vidéo ! (Elden Ring, RDR2, Man of Medan)", titleEn: "3 TRUE (and Tragic) Stories Hidden in Our Video Games! (Elden Ring, RDR2, Man of Medan)"},
+  { file: "Minia-1-n3tm3tr1x.png", creator: "n3tm3tr1x", title: "How i Got TRAPPED in The Corrupted Lands" },
 ];
 
 /* ============================================================
